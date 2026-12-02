@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Diário Gamer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Meu Diário Gamer</h1>
+        <p>Clique em um jogo para adicionar ou ver sua avaliação.</p>
+        <div id="game-grid" class="game-grid">
+            </div>
+    </div>
+
+    <div id="review-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button class="close-button" onclick="closeModal()">×</button>
+            <div class="modal-header">
+                <img id="modal-game-image" src="" alt="Capa do Jogo">
+                <h2 id="modal-game-title"></h2>
+            </div>
+            
+            <div id="view-review-section" class="hidden">
+                <h3>Sua Avaliação:</h3>
+                <p id="view-rating"></p>
+                <p id="view-text"></p>
+                <button onclick="showEditView()">Editar Avaliação</button>
+            </div>
+
+            <div id="form-review-section">
+                <h3>Deixe sua avaliação:</h3>
+                <form id="review-form">
+                    <input type="hidden" id="modal-game-id">
+                    <div class="form-group rating-group">
+                        <label>Nota:</label>
+                        <div class="star-rating">
+                            <input type="radio" id="star5" name="rating" value="5" required/><label for="star5">★</label>
+                            <input type="radio" id="star4" name="rating" value="4"/><label for="star4">★</label>
+                            <input type="radio" id="star3" name="rating" value="3"/><label for="star3">★</label>
+                            <input type="radio" id="star2" name="rating" value="2"/><label for="star2">★</label>
+                            <input type="radio" id="star1" name="rating" value="1"/><label for="star1">★</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="review-text">Sua review:</label>
+                        <textarea id="review-text" rows="5" placeholder="O que você achou do jogo?" required></textarea>
+                    </div>
+                    <button type="submit">Salvar Avaliação</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const gamesApiUrl = '/api/proxy/games';
+        const reviewsApiUrl = '/api/proxy/reviews';
+
+        let allGames = [];
+        let userReviews = {};
+
+        // --- FUNÇÃO PRINCIPAL: Carrega todos os dados e renderiza a tela ---
+        async function initialLoad() {
+            try {
+                // Busca os jogos e as reviews em paralelo para mais performance
+                const [gamesResponse, reviewsResponse] = await Promise.all([
+                    fetch(gamesApiUrl),
+                    fetch(reviewsApiUrl)
+                ]);
+
+                allGames = await gamesResponse.json();
+                userReviews = await reviewsResponse.json();
+
+                renderGames();
+            } catch (error) {
+                console.error("Erro fatal ao carregar dados:", error);
+                document.getElementById('game-grid').innerHTML = '<p class="error">Não foi possível conectar ao servidor.</p>';
+            }
+        }
+
+        // --- FUNÇÃO PARA RENDERIZAR OS JOGOS NA TELA ---
+        function renderGames() {
+            console.log("--- Iniciando a renderização dos jogos ---");
+            console.log("Dados completos dos jogos (allGames):", allGames);
+            console.log("Dados completos das reviews (userReviews):", userReviews);
+
+            const gameGrid = document.getElementById('game-grid');
+            gameGrid.innerHTML = ''; 
+
+            if (!allGames || allGames.length === 0) {
+                console.error("Nenhum jogo para renderizar!");
+                return;
+            }
+
+            allGames.forEach(game => {
+                console.log(`%cProcessando o cartão para: ${game.titulo} (ID: ${game.id})`, 'color: blue;');
+                const review = userReviews[game.id];
+                console.log(`--> Review encontrada para o ID ${game.id}:`, review);
+
+                const gameCard = document.createElement('div');
+                gameCard.classList.add('game-card');
+                gameCard.onclick = () => openModal(game.id);
+
+                let reviewBadge = '';
+                if (review && review.rating) {
+                    console.log(`%cBADGE ADICIONADO para ${game.titulo} com nota ${review.rating}`, 'color: green;');
+                    const stars = '★'.repeat(parseInt(review.rating));
+                    reviewBadge = `<div class="review-badge">✅ Avaliado: ${stars}</div>`;
+                }
+
+                gameCard.innerHTML = `
+                    ${reviewBadge}
+                    <img src="${game.imagem}" alt="${game.titulo}" class="game-image">
+                    <div class="game-details">
+                        <h3>${game.titulo}</h3>
+                    </div>
+                `;
+                gameGrid.appendChild(gameCard);
+            });
+            console.log("--- Renderização dos jogos concluída ---");
+        }
+
+        // --- FUNÇÕES DO MODAL ---
+        function openModal(gameId) {
+            const game = allGames.find(g => g.id === gameId);
+            const review = userReviews[game.id];
+
+            // Preenche os dados gerais do modal
+            document.getElementById('modal-game-image').src = game.imagem;
+            document.getElementById('modal-game-title').textContent = game.titulo;
+            document.getElementById('modal-game-id').value = game.id;
+
+            if (review) {
+                // Se já existe review, mostra a seção de visualização
+                document.getElementById('view-rating').textContent = 'Nota: ' + '★'.repeat(review.rating);
+                document.getElementById('view-text').textContent = review.text;
+                document.getElementById('view-review-section').classList.remove('hidden');
+                document.getElementById('form-review-section').classList.add('hidden');
+            } else {
+                // Se não existe, mostra o formulário
+                document.getElementById('review-form').reset();
+                document.getElementById('view-review-section').classList.add('hidden');
+                document.getElementById('form-review-section').classList.remove('hidden');
+            }
+
+            document.getElementById('review-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('review-modal').classList.add('hidden');
+        }
+
+        function showEditView() {
+            // Permite editar uma review já existente
+            const gameId = document.getElementById('modal-game-id').value;
+            const review = userReviews[gameId];
+            
+            // Preenche o formulário com os dados existentes
+            document.querySelector(`input[name="rating"][value="${review.rating}"]`).checked = true;
+            document.getElementById('review-text').value = review.text;
+
+            document.getElementById('view-review-section').classList.add('hidden');
+            document.getElementById('form-review-section').classList.remove('hidden');
+        }
+
+        // --- LÓGICA DE ENVIO DO FORMULÁRIO ---
+        document.getElementById('review-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const reviewData = {
+                game_id: document.getElementById('modal-game-id').value,
+                rating: document.querySelector('input[name="rating"]:checked').value,
+                text: document.getElementById('review-text').value
+            };
+            
+            try {
+                const response = await fetch(reviewsApiUrl, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(reviewData)
+                });
+                if (!response.ok) throw new Error('Não foi possível salvar a avaliação.');
+                
+                closeModal();
+                initialLoad(); // Recarrega tudo para atualizar a tela principal com o novo selo
+
+            } catch (error) {
+                alert(error.message);
+                console.error("Erro ao salvar:", error);
+            }
+        });
+
+        // --- CARREGA TUDO AO INICIAR A PÁGINA ---
+        window.onload = initialLoad;
+    </script>
+</body>
+</html>

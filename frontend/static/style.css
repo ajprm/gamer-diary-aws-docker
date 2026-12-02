@@ -1,0 +1,308 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+/* --- Estilos Globais e Fundo --- */
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #0d1a2b; /* Azul escuro quase preto */
+    background-image: linear-gradient(to bottom right, #0d1a2b, #2a4163); /* Gradiente para um efeito mais profundo */
+    color: #e0e0e0; /* Texto claro */
+    margin: 0;
+    padding: 2rem;
+    min-height: 100vh; /* Ocupa a altura total da viewport */
+    display: flex; /* Para centralizar o container */
+    justify-content: center; /* Centraliza horizontalmente */
+    align-items: center; /* Centraliza verticalmente */
+}
+
+.container {
+    width: 90%;
+    max-width: 1000px; /* Limite a largura para não ficar muito grande */
+    margin: auto; /* Centraliza se o flexbox falhar por algum motivo */
+    background-color: #1a2b3c; /* Retângulo escuro central */
+    border-radius: 12px;
+    padding: 2.5rem 3rem;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4); /* Sombra mais intensa */
+    border: 1px solid #3a506b; /* Borda sutil */
+    text-align: center; /* Centraliza o título e a descrição */
+}
+
+h1 {
+    color: #e0e0e0;
+    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+p {
+    color: #a0aec0;
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+/* --- Estilos do Grid de Jogos --- */
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); /* Um pouco menor para caber mais */
+    gap: 20px;
+    margin-top: 2rem;
+}
+
+.game-card {
+    background: #233a52;
+    border-radius: 8px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background-color 0.2s;
+    border: 1px solid #3a506b;
+    position: relative; 
+}
+.game-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.35);
+    background-color: #2b405a; /* Fica um pouco mais claro ao passar o mouse */
+}
+
+.game-image {
+    width: 100%;
+    height: 220px; /* Ajuste a altura para um visual melhor */
+    object-fit: cover;
+    border-bottom: 1px solid #3a506b;
+}
+
+.game-details {
+    padding: 15px;
+}
+
+.game-details h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #f0f0f0; /* Título do jogo claro */
+    white-space: nowrap; /* Evita quebra de linha no título */
+    overflow: hidden; /* Esconde o excesso se o título for muito longo */
+    text-overflow: ellipsis; /* Adiciona "..." se o título for muito longo */
+}
+
+.review-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #e63946; /* Vermelho vibrante para destaque */
+    color: white;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+
+/* --- Estilos do Modal (Pop-up) --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7); /* Fundo mais escuro para o modal */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: #233a52; /* Fundo do modal escuro, combinando com os cards */
+    padding: 2.5rem;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 550px; /* Modal um pouco maior */
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    position: relative;
+    border: 1px solid #3a506b;
+    color: #f0f0f0; /* Texto do modal claro */
+}
+
+.close-button {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: none;
+    border: none;
+    font-size: 2.2rem;
+    cursor: pointer;
+    color: #a0aec0; /* Cor do X de fechar */
+    transition: color 0.2s;
+}
+.close-button:hover {
+    color: #e63946; /* Vermelho ao passar o mouse */
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #3a506b; /* Linha divisória no header do modal */
+}
+
+.modal-header img {
+    width: 120px; /* Imagem do modal maior */
+    height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+}
+
+.modal-header h2 {
+    text-align: left;
+    font-size: 2rem;
+    color: #f0f0f0;
+    margin: 0;
+}
+
+.hidden {
+    display: none;
+}
+
+#view-review-section p {
+    text-align: left;
+    margin-bottom: 1rem;
+    color: #e0e0e0;
+}
+
+#view-rating {
+    font-size: 1.8rem;
+    color: #f9c74f; /* Cor das estrelas */
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.8rem;
+    font-weight: bold;
+    color: #a0aec0;
+    text-align: left;
+}
+
+textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #3a506b;
+    background-color: #1a2b3c; /* Fundo do textarea escuro */
+    color: #e0e0e0;
+    font-size: 1rem;
+    box-sizing: border-box;
+    resize: vertical; /* Permite redimensionar verticalmente */
+}
+textarea::placeholder {
+    color: #6c757d;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background-color: #2a9d8f; /* Botão com uma cor de ação */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.15em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+button:hover {
+    background-color: #264653; /* Cor mais escura ao passar o mouse */
+    transform: translateY(-2px);
+}
+button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* --- Estilos das Estrelas (Modal) --- */
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-start; /* Alinha as estrelas à esquerda */
+    gap: 2px; /* Espaço menor entre as estrelas */
+}
+.star-rating input[type="radio"] {
+    display: none;
+}
+.star-rating label {
+    font-size: 2.5rem; /* Estrelas maiores */
+    color: #4a5d73; /* Cor das estrelas não selecionadas */
+    cursor: pointer;
+    transition: color 0.2s;
+    margin: 0; /* Remove margem extra da label */
+    padding: 0 2px; /* Adiciona um padding pequeno para clique */
+}
+.star-rating input[type="radio"]:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: #f9c74f; /* Cor das estrelas selecionadas/hover */
+}
+
+/* --- Media Queries para Responsividade --- */
+@media (max-width: 768px) {
+    .container {
+        padding: 1.5rem 2rem;
+        width: 95%;
+    }
+    h1 {
+        font-size: 2rem;
+    }
+    p {
+        font-size: 1rem;
+    }
+    .game-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 15px;
+    }
+    .game-image {
+        height: 180px;
+    }
+    .modal-content {
+        padding: 1.5rem;
+        max-width: 95%;
+    }
+    .modal-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+    .modal-header h2 {
+        font-size: 1.5rem;
+    }
+    .modal-header img {
+        width: 90px;
+        height: 120px;
+    }
+    .star-rating label {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 1rem;
+    }
+    h1 {
+        font-size: 1.8rem;
+    }
+    .game-grid {
+        grid-template-columns: 1fr; /* Coluna única em telas muito pequenas */
+    }
+    .modal-content {
+        padding: 1rem;
+    }
+}

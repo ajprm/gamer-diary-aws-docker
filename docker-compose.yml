@@ -1,0 +1,16 @@
+services:
+  backend:
+    build: ./backend
+    container_name: gamer-backend
+    expose:
+      - "25000"          # reachable only inside the Docker network
+
+  frontend:
+    build: ./frontend
+    container_name: gamer-frontend
+    environment:
+      - BACKEND_URL=http://backend:25000
+    ports:
+      - "8080:8080"      # the only public port
+    depends_on:
+      - backend
